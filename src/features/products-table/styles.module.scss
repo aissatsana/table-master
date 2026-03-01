@@ -30,6 +30,28 @@
   }
 }
 
+.deleteBtn {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  border: 1px solid transparent;
+  background-color: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.15s ease;
+
+  &:disabled {
+    pointer-events: none;
+    background-color: #c4c4c4;
+    opacity: 0.4;
+  }
+
+  &:hover {
+    border-color: rgba(91, 108, 242, 0.4);
+  }
+}
+
 .tableWrap {
   overflow-x: auto;
   border-radius: 12px;

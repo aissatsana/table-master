@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { fetchProductByArticle } from '@/shared/api';
+import { DeleteIcon } from '@/shared/icons';
 import { generateRowId } from '@/shared/lib/index';
 
 import styles from './styles.module.scss';
@@ -62,6 +63,11 @@ function ProductsTable() {
     );
   }
 
+  function handleDeleteRow(rowId) {
+    if (!rowId) return;
+    setRows((rows) => rows.filter((r) => r.rowId !== rowId));
+  }
+
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
@@ -81,6 +87,7 @@ function ProductsTable() {
               <th>Кол-во</th>
               <th>Ошибка по кратности</th>
               <th>Ошибка дубликатов</th>
+              <th>Удалить строку</th>
             </tr>
           </thead>
           <tbody className={styles.tbody}>
@@ -134,6 +141,16 @@ function ProductsTable() {
                 </td>
                 <td className={`${styles.cell} ${styles.cellCenter}`}>
                   <span className={styles.empty}>—</span>
+                </td>
+
+                <td className={`${styles.cell} ${styles.cellCenter}`}>
+                  <button
+                    className={styles.deleteBtn}
+                    type="button"
+                    onClick={() => handleDeleteRow(r.rowId)}
+                  >
+                    <DeleteIcon />
+                  </button>
                 </td>
               </tr>
             ))}
