@@ -25,7 +25,11 @@ function TableRow({
     multiplicityError,
   } = row;
   return (
-    <tr>
+    <tr
+      className={
+        (duplicateError || multiplicityError) && `${styles.errorHighlight}`
+      }
+    >
       <td className={`${styles.cell} ${styles.articleCell}`}>
         <div className={styles.articleRow}>
           <input

@@ -285,3 +285,11 @@
     color: #6b7280;
   }
 }
+
+tr.errorHighlight {
+  background-color: rgb(247, 104, 104, 0.3);
+
+  &:hover {
+    background-color: rgb(247, 104, 104, 0.3);
+  }
+}
