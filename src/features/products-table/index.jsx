@@ -39,8 +39,8 @@ function ProductsTable() {
 
       fetchProductByArticle(articleValue)
         .then((product) => {
-          setRows((prev) =>
-            prev.map((r) =>
+          setRows((prev) => {
+            const updated = prev.map((r) =>
               r.rowId === rowId
                 ? {
                     ...r,
@@ -48,11 +48,23 @@ function ProductsTable() {
                     rowId,
                     loading: false,
                     article: articleValue,
-                    multiplicityError: r.quantity % r.multiplicity !== 0,
+                    multiplicityError:
+                      product.quantity % product.multiplicity !== 0,
+                    duplicateError: false,
                   }
                 : r,
-            ),
-          );
+            );
+
+            const duplicates = updated.filter(
+              (r) => r.article === articleValue,
+            );
+
+            if (duplicates.length === 1) return updated;
+
+            return updated.map((r) =>
+              r.article === articleValue ? { ...r, duplicateError: true } : r,
+            );
+          });
         })
         .catch((err) => {
           alert(err.message);
@@ -86,7 +98,23 @@ function ProductsTable() {
 
   const handleDeleteRow = useCallback((rowId) => {
     if (!rowId) return;
-    setRows((prev) => prev.filter((r) => r.rowId !== rowId));
+    setRows((prev) => {
+      let articleValue = '';
+      const updated = prev.filter((r) => {
+        if (r.rowId === rowId) {
+          articleValue = r.article;
+        }
+        return r.rowId !== rowId;
+      });
+
+      const duplicates = updated.filter((r) => r.article === articleValue);
+      if (duplicates.length === 0) return updated;
+      return updated.map((r) =>
+        r.article === articleValue
+          ? { ...r, duplicateError: duplicates.length > 1 }
+          : r,
+      );
+    });
   }, []);
 
   return (
