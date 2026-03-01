@@ -145,7 +145,7 @@ function ProductsTable() {
                 key={row.rowId}
                 row={row}
                 onInputChange={handleArticleChange}
-                onGetClick={handleGet}
+                getRow={handleGet}
                 onQuantityChange={handleQuantityChange}
                 onDeleteClick={handleDeleteRow}
               />

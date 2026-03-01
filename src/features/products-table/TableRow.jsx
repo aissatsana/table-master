@@ -9,7 +9,7 @@ const CROSS = '✗';
 function TableRow({
   row,
   onInputChange,
-  onGetClick,
+  getRow,
   onQuantityChange,
   onDeleteClick,
 }) {
@@ -38,19 +38,11 @@ function TableRow({
             value={article ?? ''}
             onChange={(e) => onInputChange(rowId, e.target.value)}
             className={styles.input}
-          />
-          <button
-            type="button"
-            className={styles.getBtn}
-            onClick={() => onGetClick(rowId)}
             disabled={loading}
-          >
-            {loading ? (
-              <span className={styles.spinner} aria-hidden />
-            ) : (
-              'Получить'
-            )}
-          </button>
+            onBlur={() => getRow(rowId)}
+            onKeyDown={(e) => e.key === 'Enter' && getRow(rowId)}
+          />
+          {loading && <span className={styles.spinner} aria-hidden />}
         </div>
       </td>
 
