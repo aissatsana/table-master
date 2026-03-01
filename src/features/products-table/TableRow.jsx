@@ -3,6 +3,8 @@ import { memo } from 'react';
 import { DeleteIcon } from '@/shared/icons';
 
 import styles from './styles.module.scss';
+const CHECK = '✓';
+const CROSS = '✗';
 
 function TableRow({
   row,
@@ -11,7 +13,17 @@ function TableRow({
   onQuantityChange,
   onDeleteClick,
 }) {
-  const { article, rowId, loading, name, multiplicity, price, quantity } = row;
+  const {
+    article,
+    rowId,
+    loading,
+    name,
+    multiplicity,
+    price,
+    quantity,
+    duplicateError,
+    multiplicityError,
+  } = row;
   return (
     <tr>
       <td className={`${styles.cell} ${styles.articleCell}`}>
@@ -55,10 +67,28 @@ function TableRow({
         )}
       </td>
       <td className={`${styles.cell} ${styles.cellCenter}`}>
-        <span className={styles.empty}>—</span>
+        {name ? (
+          <span
+            className={
+              multiplicityError ? `${styles.error}` : `${styles.valid}`
+            }
+          >
+            {multiplicityError ? CROSS : CHECK}
+          </span>
+        ) : (
+          <span className={styles.empty}>—</span>
+        )}
       </td>
       <td className={`${styles.cell} ${styles.cellCenter}`}>
-        <span className={styles.empty}>—</span>
+        {name ? (
+          <span
+            className={duplicateError ? `${styles.error}` : `${styles.valid}`}
+          >
+            {duplicateError ? CROSS : CHECK}
+          </span>
+        ) : (
+          <span className={styles.empty}>—</span>
+        )}
       </td>
       <td className={`${styles.cell} ${styles.cellCenter}`}>
         <button

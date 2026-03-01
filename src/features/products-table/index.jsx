@@ -7,9 +7,6 @@ import TableRow from './TableRow';
 
 import styles from './styles.module.scss';
 
-const CHECK = '✓';
-const CROSS = '✗';
-
 /**
  * Таблица товаров — намеренно неоптимизированная версия
  * Пустая таблица, кнопка «Добавить товар» добавляет строку; в строке — инпут артикула и кнопка «Получить».
@@ -51,6 +48,7 @@ function ProductsTable() {
                     rowId,
                     loading: false,
                     article: articleValue,
+                    multiplicityError: r.quantity % r.multiplicity !== 0,
                   }
                 : r,
             ),
@@ -68,10 +66,21 @@ function ProductsTable() {
   }, []);
 
   const handleQuantityChange = useCallback((rowId, value) => {
+    if (!rowId) return;
+    const typedValue = Number(value) || 0;
+
     setRows((prev) =>
-      prev.map((r) =>
-        r.rowId === rowId ? { ...r, quantity: Number(value) || 0 } : r,
-      ),
+      prev.map((r) => {
+        if (r.rowId === rowId) {
+          return {
+            ...r,
+            quantity: typedValue,
+            multiplicityError: typedValue % r.multiplicity !== 0,
+          };
+        } else {
+          return r;
+        }
+      }),
     );
   }, []);
 
