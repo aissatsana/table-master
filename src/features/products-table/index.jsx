@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { fetchProductByArticle } from '@/shared/api';
-import { DeleteIcon } from '@/shared/icons';
 import { generateRowId } from '@/shared/lib/index';
+
+import TableRow from './TableRow';
 
 import styles from './styles.module.scss';
 
@@ -18,55 +19,66 @@ function ProductsTable() {
   const [rows, setRows] = useState([]);
 
   function handleAddRow() {
-    setRows([...rows, { rowId: generateRowId(), article: '', loading: false }]);
+    setRows((prev) => [
+      ...prev,
+      { rowId: generateRowId(), article: '', loading: false },
+    ]);
   }
 
-  function handleArticleChange(rowId, value) {
-    setRows(
-      rows.map((r) => (r.rowId === rowId ? { ...r, article: value } : r)),
+  const handleArticleChange = useCallback((rowId, value) => {
+    setRows((prev) =>
+      prev.map((r) => (r.rowId === rowId ? { ...r, article: value } : r)),
     );
-  }
+  }, []);
 
-  function handleGet(rowId) {
-    const row = rows.find((r) => r.rowId === rowId);
-    if (!row || row.loading) return;
-    setRows(rows.map((r) => (r.rowId === rowId ? { ...r, loading: true } : r)));
-    fetchProductByArticle(row.article)
-      .then((product) => {
-        setRows((prev) =>
-          prev.map((r) =>
-            r.rowId === rowId
-              ? {
-                  ...r,
-                  ...product,
-                  rowId,
-                  loading: false,
-                  article: row.article,
-                }
-              : r,
-          ),
-        );
-      })
-      .catch((err) => {
-        alert(err.message);
-        setRows((prev) =>
-          prev.map((r) => (r.rowId === rowId ? { ...r, loading: false } : r)),
-        );
-      });
-  }
+  const handleGet = useCallback((rowId) => {
+    if (!rowId) return;
 
-  function handleQuantityChange(rowId, value) {
-    setRows(
-      rows.map((r) =>
+    setRows((prev) => {
+      const row = prev.find((r) => r.rowId === rowId);
+      if (!row || row.loading || !row.article) return prev;
+
+      const articleValue = row.article;
+
+      fetchProductByArticle(articleValue)
+        .then((product) => {
+          setRows((prev) =>
+            prev.map((r) =>
+              r.rowId === rowId
+                ? {
+                    ...r,
+                    ...product,
+                    rowId,
+                    loading: false,
+                    article: articleValue,
+                  }
+                : r,
+            ),
+          );
+        })
+        .catch((err) => {
+          alert(err.message);
+          setRows((prev) =>
+            prev.map((r) => (r.rowId === rowId ? { ...r, loading: false } : r)),
+          );
+        });
+
+      return prev.map((r) => (r.rowId === rowId ? { ...r, loading: true } : r));
+    });
+  }, []);
+
+  const handleQuantityChange = useCallback((rowId, value) => {
+    setRows((prev) =>
+      prev.map((r) =>
         r.rowId === rowId ? { ...r, quantity: Number(value) || 0 } : r,
       ),
     );
-  }
+  }, []);
 
-  function handleDeleteRow(rowId) {
+  const handleDeleteRow = useCallback((rowId) => {
     if (!rowId) return;
-    setRows((rows) => rows.filter((r) => r.rowId !== rowId));
-  }
+    setRows((prev) => prev.filter((r) => r.rowId !== rowId));
+  }, []);
 
   return (
     <div className={styles.wrap}>
@@ -91,68 +103,15 @@ function ProductsTable() {
             </tr>
           </thead>
           <tbody className={styles.tbody}>
-            {rows.map((r) => (
-              <tr key={r.rowId}>
-                <td className={`${styles.cell} ${styles.articleCell}`}>
-                  <div className={styles.articleRow}>
-                    <input
-                      type="text"
-                      placeholder="Артикул"
-                      value={r.article ?? ''}
-                      onChange={(e) =>
-                        handleArticleChange(r.rowId, e.target.value)
-                      }
-                      className={styles.input}
-                    />
-                    <button
-                      type="button"
-                      className={styles.getBtn}
-                      onClick={() => handleGet(r.rowId)}
-                      disabled={r.loading}
-                    >
-                      {r.loading ? (
-                        <span className={styles.spinner} aria-hidden />
-                      ) : (
-                        'Получить'
-                      )}
-                    </button>
-                  </div>
-                </td>
-                <td className={styles.cell}>{r.name ?? '—'}</td>
-                <td className={styles.cell}>{r.multiplicity ?? '—'}</td>
-                <td className={styles.cell}>{r.price ?? '—'}</td>
-                <td className={styles.cell}>
-                  {r.quantity != null ? (
-                    <input
-                      type="number"
-                      min="0"
-                      value={r.quantity}
-                      onChange={(e) =>
-                        handleQuantityChange(r.rowId, e.target.value)
-                      }
-                      className={styles.inputQuantity}
-                    />
-                  ) : (
-                    <span className={styles.empty}>—</span>
-                  )}
-                </td>
-                <td className={`${styles.cell} ${styles.cellCenter}`}>
-                  <span className={styles.empty}>—</span>
-                </td>
-                <td className={`${styles.cell} ${styles.cellCenter}`}>
-                  <span className={styles.empty}>—</span>
-                </td>
-
-                <td className={`${styles.cell} ${styles.cellCenter}`}>
-                  <button
-                    className={styles.deleteBtn}
-                    type="button"
-                    onClick={() => handleDeleteRow(r.rowId)}
-                  >
-                    <DeleteIcon />
-                  </button>
-                </td>
-              </tr>
+            {rows.map((row) => (
+              <TableRow
+                key={row.rowId}
+                row={row}
+                onInputChange={handleArticleChange}
+                onGetClick={handleGet}
+                onQuantityChange={handleQuantityChange}
+                onDeleteClick={handleDeleteRow}
+              />
             ))}
           </tbody>
         </table>
