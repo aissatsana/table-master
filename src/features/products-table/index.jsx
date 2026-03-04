@@ -1,9 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 
-import { fetchProductByArticle } from '@/shared/api';
-import { generateRowId } from '@/shared/lib/index';
-
-import TableRow from './TableRow';
+import { TableRow } from './components';
+import { useProductsRow, useRowErrors } from './hooks';
 
 import styles from './styles.module.scss';
 
@@ -15,98 +13,15 @@ import styles from './styles.module.scss';
 function ProductsTable() {
   const [rows, setRows] = useState([]);
 
-  const rowsWithErrors = useMemo(() => {
-    const articlesCount = rows.reduce((acc, { article }) => {
-      if (article) {
-        acc[article] = (acc[article] || 0) + 1;
-      }
-      return acc;
-    }, {});
+  const errors = useRowErrors(rows);
 
-    return rows.map((r) => ({
-      ...r,
-      multiplicityError:
-        r.quantity && r.multiplicity
-          ? r.quantity % r.multiplicity !== 0
-          : false,
-      duplicateError: r.article ? articlesCount[r.article] > 1 : false,
-    }));
-  }, [rows]);
-
-  function handleAddRow() {
-    setRows((prev) => [
-      ...prev,
-      { rowId: generateRowId(), article: '', loading: false },
-    ]);
-  }
-
-  const handleArticleChange = useCallback((rowId, value) => {
-    setRows((prev) =>
-      prev.map((r) => (r.rowId === rowId ? { ...r, article: value } : r)),
-    );
-  }, []);
-
-  const handleGet = useCallback((rowId) => {
-    if (!rowId) return;
-
-    setRows((prev) => {
-      const row = prev.find((r) => r.rowId === rowId);
-      if (!row || row.loading || !row.article) return prev;
-
-      const articleValue = row.article;
-
-      fetchProductByArticle(articleValue)
-        .then((product) => {
-          setRows((prev) =>
-            prev.map((r) =>
-              r.rowId === rowId
-                ? {
-                    ...r,
-                    ...product,
-                    rowId,
-                    loading: false,
-                    article: articleValue,
-                  }
-                : r,
-            ),
-          );
-        })
-        .catch((err) => {
-          alert(err.message);
-          setRows((prev) =>
-            prev.map((r) => (r.rowId === rowId ? { ...r, loading: false } : r)),
-          );
-        });
-
-      return prev.map((r) => (r.rowId === rowId ? { ...r, loading: true } : r));
-    });
-  }, []);
-
-  const handleQuantityChange = useCallback((rowId, value) => {
-    if (!rowId) return;
-    const typedValue = Number(value) || 0;
-
-    setRows((prev) =>
-      prev.map((r) =>
-        r.rowId === rowId
-          ? {
-              ...r,
-              quantity: typedValue,
-            }
-          : r,
-      ),
-    );
-  }, []);
-
-  const handleDeleteRow = useCallback((rowId) => {
-    if (!rowId) return;
-    setRows((prev) => prev.filter((r) => r.rowId !== rowId));
-  }, []);
+  const { addRow, deleteRow, changeQuantity, getByArticle } =
+    useProductsRow(setRows);
 
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
-        <button type="button" className={styles.addBtn} onClick={handleAddRow}>
+        <button type="button" className={styles.addBtn} onClick={addRow}>
           Добавить товар
         </button>
       </div>
@@ -126,14 +41,15 @@ function ProductsTable() {
             </tr>
           </thead>
           <tbody className={styles.tbody}>
-            {rowsWithErrors.map((row) => (
+            {rows.map((row) => (
               <TableRow
                 key={row.rowId}
                 row={row}
-                onInputChange={handleArticleChange}
-                getRow={handleGet}
-                onQuantityChange={handleQuantityChange}
-                onDeleteClick={handleDeleteRow}
+                multiplicityError={errors[row.rowId]?.multiplicityError}
+                duplicateError={errors[row.rowId]?.duplicateError}
+                getRow={getByArticle}
+                onQuantityChange={changeQuantity}
+                onDeleteClick={deleteRow}
               />
             ))}
           </tbody>
