@@ -1,25 +1,11 @@
 import { useMemo, useState } from 'react';
 
+import { FILTERS } from '@/shared/constants';
+
 import { DropDown, TableRow } from './components';
 import { useProductsRow, useRowErrors } from './hooks';
 
 import styles from './styles.module.scss';
-
-const FILTERS = [
-  {
-    text: 'Все',
-    value: 'all',
-    isDefault: true,
-  },
-  {
-    text: 'Ошибки кратности',
-    value: 'multiplicityError',
-  },
-  {
-    text: 'Дубликаты',
-    value: 'duplicateError',
-  },
-];
 
 /**
  * Таблица товаров — намеренно неоптимизированная версия
