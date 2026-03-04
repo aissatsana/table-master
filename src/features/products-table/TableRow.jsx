@@ -27,7 +27,7 @@ function TableRow({
   return (
     <tr
       className={
-        (duplicateError || multiplicityError) && `${styles.errorHighlight}`
+        duplicateError || multiplicityError ? styles.errorHighlight : ''
       }
     >
       <td className={`${styles.cell} ${styles.articleCell}`}>

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { fetchProductByArticle } from '@/shared/api';
 import { generateRowId } from '@/shared/lib/index';
@@ -14,6 +14,24 @@ import styles from './styles.module.scss';
  */
 function ProductsTable() {
   const [rows, setRows] = useState([]);
+
+  const rowsWithErrors = useMemo(() => {
+    const articlesCount = rows.reduce((acc, { article }) => {
+      if (article) {
+        acc[article] = (acc[article] || 0) + 1;
+      }
+      return acc;
+    }, {});
+
+    return rows.map((r) => ({
+      ...r,
+      multiplicityError:
+        r.quantity && r.multiplicity
+          ? r.quantity % r.multiplicity !== 0
+          : false,
+      duplicateError: r.article ? articlesCount[r.article] > 1 : false,
+    }));
+  }, [rows]);
 
   function handleAddRow() {
     setRows((prev) => [
@@ -39,8 +57,8 @@ function ProductsTable() {
 
       fetchProductByArticle(articleValue)
         .then((product) => {
-          setRows((prev) => {
-            const updated = prev.map((r) =>
+          setRows((prev) =>
+            prev.map((r) =>
               r.rowId === rowId
                 ? {
                     ...r,
@@ -48,23 +66,10 @@ function ProductsTable() {
                     rowId,
                     loading: false,
                     article: articleValue,
-                    multiplicityError:
-                      product.quantity % product.multiplicity !== 0,
-                    duplicateError: false,
                   }
                 : r,
-            );
-
-            const duplicates = updated.filter(
-              (r) => r.article === articleValue,
-            );
-
-            if (duplicates.length === 1) return updated;
-
-            return updated.map((r) =>
-              r.article === articleValue ? { ...r, duplicateError: true } : r,
-            );
-          });
+            ),
+          );
         })
         .catch((err) => {
           alert(err.message);
@@ -82,39 +87,20 @@ function ProductsTable() {
     const typedValue = Number(value) || 0;
 
     setRows((prev) =>
-      prev.map((r) => {
-        if (r.rowId === rowId) {
-          return {
-            ...r,
-            quantity: typedValue,
-            multiplicityError: typedValue % r.multiplicity !== 0,
-          };
-        } else {
-          return r;
-        }
-      }),
+      prev.map((r) =>
+        r.rowId === rowId
+          ? {
+              ...r,
+              quantity: typedValue,
+            }
+          : r,
+      ),
     );
   }, []);
 
   const handleDeleteRow = useCallback((rowId) => {
     if (!rowId) return;
-    setRows((prev) => {
-      let articleValue = '';
-      const updated = prev.filter((r) => {
-        if (r.rowId === rowId) {
-          articleValue = r.article;
-        }
-        return r.rowId !== rowId;
-      });
-
-      const duplicates = updated.filter((r) => r.article === articleValue);
-      if (duplicates.length === 0) return updated;
-      return updated.map((r) =>
-        r.article === articleValue
-          ? { ...r, duplicateError: duplicates.length > 1 }
-          : r,
-      );
-    });
+    setRows((prev) => prev.filter((r) => r.rowId !== rowId));
   }, []);
 
   return (
@@ -140,7 +126,7 @@ function ProductsTable() {
             </tr>
           </thead>
           <tbody className={styles.tbody}>
-            {rows.map((row) => (
+            {rowsWithErrors.map((row) => (
               <TableRow
                 key={row.rowId}
                 row={row}
