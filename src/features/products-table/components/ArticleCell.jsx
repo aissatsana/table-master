@@ -1,14 +1,12 @@
-import { memo, useState } from 'react';
-
 import styles from '../styles.module.scss';
 
-function ArticleCellInner({ placeholder, loading, onSubmit }) {
-  const [value, setValue] = useState('');
-
-  function handleBlur() {
-    onSubmit(value);
-  }
-
+export function ArticleCell({
+  value,
+  placeholder,
+  loading,
+  onChange,
+  onSubmit,
+}) {
   function handleKeyDown(e) {
     if (e.key === 'Enter') {
       e.target.blur();
@@ -21,11 +19,11 @@ function ArticleCellInner({ placeholder, loading, onSubmit }) {
         <input
           type="text"
           placeholder={placeholder}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
+          value={value ?? ''}
+          onChange={onChange}
           className={styles.input}
           disabled={loading}
-          onBlur={handleBlur}
+          onBlur={onSubmit}
           onKeyDown={handleKeyDown}
         />
         {loading && <span className={styles.spinner} aria-hidden />}
@@ -33,5 +31,3 @@ function ArticleCellInner({ placeholder, loading, onSubmit }) {
     </td>
   );
 }
-
-export const ArticleCell = memo(ArticleCellInner);

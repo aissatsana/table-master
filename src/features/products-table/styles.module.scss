@@ -5,6 +5,9 @@
 
 .toolbar {
   margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .addBtn {
@@ -291,5 +294,29 @@ tr.errorHighlight {
 
   &:hover {
     background-color: rgb(247, 104, 104, 0.3);
+  }
+}
+
+.select {
+  outline: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4c5de8;
+  background-color: transparent;
+  border: 2px solid #4c5de8;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(92, 93, 232, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 }

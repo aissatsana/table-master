@@ -11,9 +11,23 @@ export function useProductsRow(setRows) {
     ]);
   }
 
+  const changeArticle = useCallback(
+    (rowId, value) => {
+      setRows((prev) =>
+        prev.map((r) => (r.rowId === rowId ? { ...r, article: value } : r)),
+      );
+    },
+    [setRows],
+  );
+
   const getByArticle = useCallback(
     (rowId, articleValue) => {
       if (!rowId || !articleValue) return;
+
+      setRows((prev) =>
+        prev.map((r) => (r.rowId === rowId ? { ...r, loading: true } : r)),
+      );
+
       fetchProductByArticle(articleValue)
         .then((product) => {
           setRows((prev) =>
@@ -33,7 +47,11 @@ export function useProductsRow(setRows) {
         .catch((err) => {
           alert(err.message);
           setRows((prev) =>
-            prev.map((r) => (r.rowId === rowId ? { ...r, loading: false } : r)),
+            prev.map((r) =>
+              r.rowId === rowId
+                ? { rowId: r.rowId, article: r.article, loading: false }
+                : r,
+            ),
           );
         });
     },
@@ -67,5 +85,5 @@ export function useProductsRow(setRows) {
     [setRows],
   );
 
-  return { addRow, getByArticle, changeQuantity, deleteRow };
+  return { addRow, changeArticle, getByArticle, changeQuantity, deleteRow };
 }

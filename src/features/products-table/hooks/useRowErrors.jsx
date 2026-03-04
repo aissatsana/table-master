@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 
 export function useRowErrors(rows) {
   return useMemo(() => {
-    const articlesCount = rows.reduce((acc, { article }) => {
-      if (article) {
+    const articlesCount = rows.reduce((acc, { article, name }) => {
+      if (article && name) {
         acc[article] = (acc[article] || 0) + 1;
       }
       return acc;
@@ -15,7 +15,8 @@ export function useRowErrors(rows) {
           r.quantity && r.multiplicity
             ? r.quantity % r.multiplicity !== 0
             : false,
-        duplicateError: r.article ? articlesCount[r.article] > 1 : false,
+        duplicateError:
+          r.article && r.name ? articlesCount[r.article] > 1 : false,
       };
       return acc;
     }, {});

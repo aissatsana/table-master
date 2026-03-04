@@ -12,11 +12,12 @@ function TableRowInner({
   row,
   multiplicityError,
   duplicateError,
+  onArticleChange,
   getRow,
   onQuantityChange,
   onDeleteClick,
 }) {
-  const { rowId, loading, name, multiplicity, price, quantity } = row;
+  const { article, rowId, loading, name, multiplicity, price, quantity } = row;
 
   return (
     <tr
@@ -25,9 +26,11 @@ function TableRowInner({
       }
     >
       <ArticleCell
+        value={article}
         placeholder="Артикул"
         loading={loading}
-        onSubmit={(value) => getRow(rowId, value)}
+        onChange={(e) => onArticleChange(rowId, e.target.value)}
+        onSubmit={() => getRow(rowId, article)}
       />
 
       <td className={styles.cell}>{name ?? '—'}</td>

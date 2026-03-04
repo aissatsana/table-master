@@ -1,9 +1,25 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { TableRow } from './components';
+import { DropDown, TableRow } from './components';
 import { useProductsRow, useRowErrors } from './hooks';
 
 import styles from './styles.module.scss';
+
+const FILTERS = [
+  {
+    text: 'Все',
+    value: 'all',
+    isDefault: true,
+  },
+  {
+    text: 'Ошибки кратности',
+    value: 'multiplicityError',
+  },
+  {
+    text: 'Дубликаты',
+    value: 'duplicateError',
+  },
+];
 
 /**
  * Таблица товаров — намеренно неоптимизированная версия
@@ -12,11 +28,17 @@ import styles from './styles.module.scss';
  */
 function ProductsTable() {
   const [rows, setRows] = useState([]);
+  const [filter, setFilter] = useState('all');
 
   const errors = useRowErrors(rows);
 
-  const { addRow, deleteRow, changeQuantity, getByArticle } =
+  const { addRow, changeArticle, deleteRow, changeQuantity, getByArticle } =
     useProductsRow(setRows);
+
+  const filteredRows = useMemo(
+    () => rows.filter((r) => filter === 'all' || errors[r.rowId]?.[filter]),
+    [rows, filter, errors],
+  );
 
   return (
     <div className={styles.wrap}>
@@ -24,6 +46,8 @@ function ProductsTable() {
         <button type="button" className={styles.addBtn} onClick={addRow}>
           Добавить товар
         </button>
+
+        <DropDown onChange={setFilter} options={FILTERS} />
       </div>
 
       <div className={styles.tableWrap}>
@@ -41,12 +65,13 @@ function ProductsTable() {
             </tr>
           </thead>
           <tbody className={styles.tbody}>
-            {rows.map((row) => (
+            {filteredRows.map((row) => (
               <TableRow
                 key={row.rowId}
                 row={row}
                 multiplicityError={errors[row.rowId]?.multiplicityError}
                 duplicateError={errors[row.rowId]?.duplicateError}
+                onArticleChange={changeArticle}
                 getRow={getByArticle}
                 onQuantityChange={changeQuantity}
                 onDeleteClick={deleteRow}
