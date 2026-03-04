@@ -1,4 +1,4 @@
-import { MOCK_PRODUCTS } from '../constants/mockData';
+import { MOCK_PRODUCTS } from '../constants';
 
 export function fetchProductByArticle(article) {
   return new Promise((resolve, reject) => {

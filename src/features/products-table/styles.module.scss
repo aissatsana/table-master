@@ -5,6 +5,9 @@
 
 .toolbar {
   margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .addBtn {
@@ -27,6 +30,28 @@
 
   &:active {
     transform: translateY(0);
+  }
+}
+
+.deleteBtn {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  border: 1px solid transparent;
+  background-color: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.15s ease;
+
+  &:disabled {
+    pointer-events: none;
+    background-color: #c4c4c4;
+    opacity: 0.4;
+  }
+
+  &:hover {
+    border-color: rgba(91, 108, 242, 0.4);
   }
 }
 
@@ -183,6 +208,14 @@
   color: rgba(255, 255, 255, 0.45);
 }
 
+.error {
+  color: #ff0000;
+}
+
+.valid {
+  color: #008000;
+}
+
 .icon {
   font-size: 1.1rem;
   font-weight: bold;
@@ -253,5 +286,37 @@
 
   .placeholder {
     color: #6b7280;
+  }
+}
+
+tr.errorHighlight {
+  background-color: rgb(247, 104, 104, 0.3);
+
+  &:hover {
+    background-color: rgb(247, 104, 104, 0.3);
+  }
+}
+
+.select {
+  outline: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4c5de8;
+  background-color: transparent;
+  border: 2px solid #4c5de8;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(92, 93, 232, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 }
